@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <button class="btn">클릭</button>
+    <p id="text">원래 텍스트</p>
+    <button id="toggleBtn">토글 이미지</button>
+    <img id="image" src="cat.jpg" width="200" />
+
+    <div id="box" style="width: 100px; height: 100px; background: gray"></div>
+
+    <div class="tabs">
+      <button class="tab" data-target="#tab1">탭 1</button>
+      <button class="tab" data-target="#tab2">탭 2</button>
+    </div>
+    <div class="content" id="tab1">내용 1</div>
+    <div class="content" id="tab2" style="display: none">내용 2</div>
+
+    <form id="myForm">
+      <input type="text" id="name" placeholder="이름" />
+      <button type="submit">제출</button>
+    </form>
+
+    <button id="loadData">데이터 불러오기</button>
+    <div id="result"></div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+      $(document).ready(function () {
+        $('#btn').click(function () {
+          $('#text').text('변경된 테스트');
+        });
+
+        $('#toggleBtn').click(function () {
+          $('#image').toggle();
+        });
+
+        $('#box').hover(
+          function () {
+            $(this).css('background-color', 'red');
+          },
+          function () {
+            $(this).css('background-color', 'gray');
+          }
+        );
+
+        $('.tab').click(function () {
+          $('.content').hide();
+          $($(this).data('target')).show();
+        });
+
+        $('#myForm').submit(function (e) {
+          if ($('#name').val() === '') {
+            alert('이름을 입력하세요.');
+            e.preventDefault(); //submit안되게 하는것임
+          }
+        });
+
+        $('#loadData').click(function () {
+          $.getJSON(
+            'https://jsonplaceholder.typicode.com/users',
+            function (data) {
+              var output = '';
+              data.forEach(function (user) {
+                output += '<p>' + user.name + '</p>';
+              });
+              $('#result').html(output);
+            }
+          );
+        });
+      });
+    </script>
+  </body>
+</html>

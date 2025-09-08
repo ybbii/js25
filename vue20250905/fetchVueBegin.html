@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Vue.js ToDoList (CRUD + Fetch - Arrow Functions)</title>
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 30px auto; padding: 20px; }
+    input[type="text"] { width: 70%; padding: 8px; margin-right: 10px; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px 0; border-bottom: 1px solid #ddd; display: flex; align-items: center; justify-content: space-between; }
+    .completed { text-decoration: line-through; color: gray; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>📝 ToDo List (CRUD + Fetch)</h1>
+    <div>
+      <input type="text" v-model="newTask" @keyup.enter="createTask" placeholder="할 일을 입력하세요">
+      <button @click="createTask">추가</button>
+    </div>
+    <ul>
+      <li v-for="task in tasks" :key="task.id">
+        <div>
+          <input type="checkbox" v-model="task.completed" @change="updateTask(task)">
+          <span :class="{ completed: task.completed }" @dblclick="editTask(task)">
+            {{ task.title }}
+          </span>
+        </div>
+        <div>
+          <button @click="deleteTask(task.id)">삭제</button>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <script>
+    var app = new Vue({
+      el: '#app',
+      data: {
+        newTask: '',
+        tasks: []
+      },
+      methods: {
+        fetchTasks() {
+          console.log("fetchTasks() 호출됨");
+          fetch('http://localhost:3000/todos')
+            .then(res => res.json())
+            .then(data => {
+              this.tasks = data;
+            })
+            .catch(error => {
+              console.error('GET 오류:', error);
+            });
+        },
+        createTask() {
+          const title = this.newTask.trim();
+          if (!title) return;
+
+          fetch('http://localhost:3000/todos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            body: JSON.stringify({ title: title, completed: false })
+          })
+            .then(res => res.json())
+            .then(data => {
+              this.tasks.unshift(data);
+              this.newTask = '';
+            })
+            .catch(error => {
+              console.error('POST 오류:', error);
+            });
+
+          //this.tasks.unshift(this.newTask);
+          // this.tasks.unshift({
+          //   id: Date.now(),          // 임시 고유 ID
+          //   title: title,
+          //   completed: false
+          // });
+          // this.newTask = '';
+
+          console.log("createTask() 호출됨");
+          //this.fetchTasks();
+        },
+        updateTask(task) {
+          console.log("updateTask() 호출됨");
+          fetch(`http://localhost:3000/todos/${task.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            body: JSON.stringify(task)
+          })
+            .then(res => res.json())
+            .then(updatedTask => {
+              console.log('업데이트 완료:', updatedTask);
+            })
+            .catch(error => {
+              console.error('PUT 오류:', error);
+            });
+        },
+        editTask(task) {
+          const newTitle = prompt('할 일을 수정하세요:', task.title);
+          if (newTitle !== null) {
+            task.title = newTitle.trim();
+            this.updateTask(task);
+          }
+        },
+        deleteTask(id) {
+          console.log("deleteTask() 호출됨");
+          fetch(`http://localhost:3000/todos/${id}`, {
+            method: 'DELETE'
+            })
+            .then(() => {
+              this.tasks = this.tasks.filter(t => t.id !== id);
+            })
+            .catch(error => {
+              console.error('DELETE 오류:', error);
+            });
+        }
+      },
+      mounted() {
+        this.fetchTasks();
+      }
+    });
+  </script>
+</body>
+</html>
