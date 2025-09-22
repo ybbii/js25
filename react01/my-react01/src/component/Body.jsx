@@ -1,0 +1,27 @@
+import './Body.css';
+
+function Body(props) {
+  const { name, location } = props;
+  console.log(props);
+  const numA = 1;
+  const numB = 2;
+  const strA = '안녕';
+  const strB = '리액씌엣';
+  const objA = { a: 1, b: 2 };
+
+  return (
+    <div className="body">
+      <h1>
+        {name}은 {location}에 삽니다.
+      </h1>
+      <h2>{numA + numB}</h2>
+      <h2>{strA + strB}</h2>
+      <h3>
+        {objA.a}
+        {objA.b}
+      </h3>
+    </div>
+  );
+}
+
+export default Body;
