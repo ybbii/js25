@@ -1,0 +1,4 @@
+<node 세팅>
+npm init
+npm install express mysql2 body-parser ejs
+node index.js

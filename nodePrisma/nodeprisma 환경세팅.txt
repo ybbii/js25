@@ -1,0 +1,8 @@
+<nodeprisma 환경세팅>
+npm init -y
+npm install prisma --save-dev
+npm install @prisma/client
+npx prisma init
+npx prisma migrate dev --name init
+실행명령어: node index.js
+테이블날리는명령어: npx prisma migrate reset
